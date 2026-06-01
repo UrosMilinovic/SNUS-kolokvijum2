@@ -84,19 +84,38 @@ namespace Server.Services
                 score += 20;
             }
 
-            score += RandomNumberGenerator.GetInt32(0, 101);
+            score += GetSecureRandomNumber(0, 101);
 
             return score;
+        }
+
+        private static int GetSecureRandomNumber(
+        int minInclusive,
+        int maxExclusive)
+        {
+            using RNGCryptoServiceProvider rng =
+                new RNGCryptoServiceProvider();
+
+            byte[] bytes = new byte[4];
+
+            rng.GetBytes(bytes);
+
+            int value = Math.Abs(
+                BitConverter.ToInt32(bytes, 0)
+            );
+
+            return (value % (maxExclusive - minInclusive))
+                   + minInclusive;
         }
 
         public LoveLetter CreateLoveLetter(Person sender)
         {
             string randomMessage =
                 _messages[
-                    RandomNumberGenerator.GetInt32(
-                        0,
-                        _messages.Length
-                    )
+                    GetSecureRandomNumber(
+    0,
+    _messages.Length
+)
                 ];
 
             bool interested =
